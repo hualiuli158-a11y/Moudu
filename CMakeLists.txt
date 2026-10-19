@@ -1,36 +1,24 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(socket LANGUAGES CXX)
+project(Moudu LANGUAGES CXX)
 
-find_package(Threads REQUIRED)
+option(REACTOR_BUILD_RPC "Build the Protobuf RPC library" ON)
+option(REACTOR_BUILD_EXAMPLES "Build the Echo and RPC codec examples" ON)
+include(CTest)
 
-add_executable(client
-        client.cpp
-        logger.cpp
-        socket.cpp
-        logger.h
-        socket.h
-)
+add_subdirectory(net)
 
-add_executable(server
-        server.cpp
-        acceptor.cpp
-        buffer.cpp
-        channel.cpp
-        connection.cpp
-        eventloop.cpp
-        logger.cpp
-        loopthread.cpp
-        poller.cpp
-        socket.cpp
-        tcpserver.cpp
-        logger.h
-        socket.h
-        channel.h
-)
+if(REACTOR_BUILD_RPC)
+    add_subdirectory(rpc)
+endif()
 
-target_compile_features(client PRIVATE cxx_std_17)
-target_compile_features(server PRIVATE cxx_std_17)
+if(REACTOR_BUILD_EXAMPLES)
+    add_subdirectory(examples/echo)
+    if(REACTOR_BUILD_RPC)
+        add_subdirectory(examples/rpc_demo)
+    endif()
+endif()
 
-target_link_libraries(client PRIVATE Threads::Threads)
-target_link_libraries(server PRIVATE Threads::Threads)
+if(BUILD_TESTING AND REACTOR_BUILD_RPC)
+    add_subdirectory(tests)
+endif()

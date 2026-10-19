@@ -16,17 +16,11 @@ Connection::~Connection() { LOG_INFO("release connection"); }
 uint64_t Connection::Id() const { return _conn_id; }
 
 void Connection::SetConnectedCallback(const ConnectedCallback& cb) { _connected_callback = cb; }
-
 void Connection::SetMessageCallback(const MessageCallback& cb) { _message_callback = cb; }
-
 void Connection::SetClosedCallback(const ClosedCallback& cb) { _closed_callback = cb; }
-
 void Connection::SetEventCallback(const AnyEventCallback& cb) { _event_callback = cb; }
-
 void Connection::SetAnyEventCallback(const AnyEventCallback& cb) { _event_callback = cb; }
-
 void Connection::SetSrvClosedCallback(const ClosedCallback& cb) { _server_closed_callback = cb; }
-
 void Connection::SetWriteCompleteCallback(const WriteCompleteCallback& cb) { _write_complete_callback = cb; }
 
 void Connection::PauseRead()

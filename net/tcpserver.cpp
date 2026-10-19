@@ -78,6 +78,7 @@ void TcpServer::NewConnection(int fd)
 
     EventLoop* selectedLoop = _pool.NextLoop(); //_pool.NextLoop() 选择一个 EventLoop。
     auto connection = std::make_shared<Connection>(selectedLoop, id, fd); //把选中的 EventLoop 指针传给 Connection 的构造函数。
+    //此时在Connection构造函数中，就为这个fd对应的Channel实例创建好了各种回调，下面的回调是对Connection本身而言的。
     // 把业务回调装到新连接上；收到数据时由 Connection 在所属线程触发。
     connection->SetConnectedCallback(_connected_callback);
     connection->SetMessageCallback(_message_callback);

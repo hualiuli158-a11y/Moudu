@@ -56,17 +56,22 @@ public:
     void SetSrvClosedCallback(const ClosedCallback& cb);
     void SetWriteCompleteCallback(const WriteCompleteCallback& cb);
 
-    void PauseRead();
+    void PauseRead(); //EventLoop::RunInLoop
 
-    void ResumeRead();
+    void ResumeRead(); //EventLoop::RunInLoop
 
-    void Established();
+    void Established(); //EventLoop::RunInLoop
 
+    // 请求发送：在所属线程执行 SendInLoop。
+    // 同线程立即执行，跨线程排队；数据先进入输出缓冲区，后续由可写事件发送。
     void Send(const char* data, size_t len);
 
+    // 请求结束连接：在所属线程执行 ShutdownInLoop。
+    // 对已启用连接停止读取，待输出缓冲区排空后请求释放。
     void Shutdown();
 
-    // 延后释放，避免本轮 epoll 事件仍引用当前连接。
+    // 请求最终清理：首次请求总是排队执行 ReleaseInLoop。
+    // 避开当前事件处理调用栈，不等待输出缓冲区排空。
     void Release();
 
     // 协议升级必须在所属线程立即生效，避免下一事件仍使用旧回调。
@@ -100,13 +105,13 @@ private:
 
     void HandlerEvent();
 
-    void EstablishedInLoop();
+    void EstablishedInLoop(); //established
 
-    void SendInLoop(const std::string& data);
+    void SendInLoop(const std::string& data); //send
 
-    void ShutdownInLoop();
+    void ShutdownInLoop(); //shutdown
 
-    void ReleaseInLoop();
+    void ReleaseInLoop(); //release
 
     uint64_t _conn_id;
     EventLoop* _loop; // Connection 记住所属 EventLoop
