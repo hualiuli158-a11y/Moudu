@@ -56,9 +56,6 @@ public:
     void SetSrvClosedCallback(const ClosedCallback& cb);
     void SetWriteCompleteCallback(const WriteCompleteCallback& cb);
 
-
-    void RunInLoop(EventLoop::Functor task) const;
-
     void PauseRead();
 
     void ResumeRead();

@@ -29,8 +29,6 @@ void Connection::SetSrvClosedCallback(const ClosedCallback& cb) { _server_closed
 
 void Connection::SetWriteCompleteCallback(const WriteCompleteCallback& cb) { _write_complete_callback = cb; }
 
-void Connection::RunInLoop(EventLoop::Functor task)const{ _loop->RunInLoop(std::move(task)); }
-
 void Connection::PauseRead()
 {
     // 文件任务尚未处理完上传数据时暂停读事件，避免输入无限积压。
