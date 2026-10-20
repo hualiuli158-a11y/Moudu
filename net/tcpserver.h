@@ -6,6 +6,7 @@
 #define SOCKET_TCPSERVER_H
 
 #include <functional>
+#include <chrono>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -42,6 +43,8 @@ public:
     TcpServer& operator=(const TcpServer&) = delete;
 
     void SetThreadCount(int count);
+    // 可选：连接在指定时长内没有实际收发数据时释放；0 表示禁用。
+    void SetIdleTimeout(std::chrono::milliseconds timeout);
 
     void SetConnectedCallback(ConnectedCallback callback);
 
@@ -78,6 +81,7 @@ private:
     uint64_t _next_id=0;
     bool _started=false;
     bool _stopping=false;
+    std::chrono::milliseconds _idle_timeout{0};
 
     ConnectedCallback _connected_callback;
     MessageCallback _message_callback;

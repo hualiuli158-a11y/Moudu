@@ -1,11 +1,13 @@
 #include "eventloop.h"
 
-EventLoop::EventLoop() : _thread_id(std::this_thread::get_id()), _event_fd(CreateEventFd()), _event_channel(this, _event_fd)
+EventLoop::EventLoop(std::chrono::milliseconds timer_tick, std::size_t timer_slots)
+    : _thread_id(std::this_thread::get_id()), _event_fd(CreateEventFd()), _event_channel(this, _event_fd)
 {
     try
     {
         _event_channel.SetReadCallback([this] { ReadEventfd(); });
         _event_channel.EnableRead();
+        _time_wheel = std::make_unique<TimeWheel>(this, timer_tick, timer_slots);
     }
     catch (...)
     {
@@ -53,6 +55,42 @@ void EventLoop::QueueInLoop(Functor task)
     WakeUpEventFd();
 }
 
+TimerHandle EventLoop::RunAfter(std::chrono::milliseconds delay, Functor task)
+{
+    if (delay.count() < 0) throw std::invalid_argument("timer delay must not be negative");
+    return ScheduleTimer(delay, std::chrono::milliseconds::zero(), std::move(task));
+}
+
+TimerHandle EventLoop::RunEvery(std::chrono::milliseconds interval, Functor task)
+{
+    if (interval.count() <= 0) throw std::invalid_argument("timer interval must be positive");
+    return ScheduleTimer(interval, interval, std::move(task));
+}
+
+TimerHandle EventLoop::ScheduleTimer(std::chrono::milliseconds delay,
+                                     std::chrono::milliseconds interval, Functor task)
+{
+    if (!task) throw std::invalid_argument("timer callback must not be empty");
+    const auto now = TimeWheel::Clock::now();
+    if (delay > std::chrono::duration_cast<std::chrono::milliseconds>(TimeWheel::Clock::time_point::max() - now))
+        throw std::out_of_range("timer delay is too large");
+    TimerHandle handle(this, _next_timer_id.fetch_add(1), std::make_shared<std::atomic<bool>>(false));
+    const auto deadline = now + delay;
+    RunInLoop([this, handle, deadline, interval, task = std::move(task)]() mutable
+    {
+        _time_wheel->Add(handle._id, handle._cancelled, deadline, interval, std::move(task));
+    });
+    return handle;
+}
+
+void EventLoop::CancelTimer(const TimerHandle& handle)
+{
+    if (!handle) return;
+    if (handle._owner != this) throw std::invalid_argument("timer belongs to another EventLoop");
+    handle._cancelled->store(true);
+    RunInLoop([this, id = handle._id] { _time_wheel->Cancel(id); });
+}
+
 void EventLoop::UpdateChannel(Channel* channel)
 {
     AssertInLoop();
@@ -78,6 +116,7 @@ void EventLoop::Start()
         }
         this->RunAllTask();
     }
+    _time_wheel->Clear();
 }
 
 void EventLoop::RunAllTask()

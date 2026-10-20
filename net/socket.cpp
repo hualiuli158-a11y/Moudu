@@ -86,8 +86,10 @@ int Socket::Accept() const
     while (newfd < 0 && errno == EINTR);
     if (newfd < 0)
     {
-        if (errno != EAGAIN && errno != EWOULDBLOCK)
+        const int saved_errno = errno;
+        if (saved_errno != EAGAIN && saved_errno != EWOULDBLOCK)
             LOG_ERROR("accept failed");
+        errno = saved_errno;
         return -1;
     }
     return newfd;

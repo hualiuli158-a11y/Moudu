@@ -72,7 +72,6 @@ void Buffer::EnsureWriteSpace(uint64_t len)
     else
     {
         //总体空间不够，需要扩容
-        LOG_ERROR("need resize");
         _buffer.resize(_writer_idx + len);
     }
 }
@@ -143,18 +142,29 @@ char* Buffer::FindCRLF()
 string Buffer::GETLine()
 {
     char* pos = FindCRLF();
-    if (pos == nullptr)
-    {
-        return "";
-    }
-    return ReadAsString(pos - ReadPositon() - 1);
+    if (pos == nullptr) return "";
+    uint64_t len = static_cast<uint64_t>(pos - ReadPositon());
+    if (len > 0 && ReadPositon()[len - 1] == '\r') --len;
+    return ReadAsString(len);
 }
 
 string Buffer::GETLineAndPop()
 {
-    string str = GETLine();
-    MoveReadOffset(str.size());
-    return str;
+    string line;
+    TryReadLine(line);
+    return line;
+}
+
+bool Buffer::TryReadLine(string& line)
+{
+    char* pos = FindCRLF();
+    if (pos == nullptr) return false;
+    const uint64_t delimiter_end = static_cast<uint64_t>(pos - ReadPositon()) + 1;
+    uint64_t len = delimiter_end - 1;
+    if (len > 0 && ReadPositon()[len - 1] == '\r') --len;
+    line = ReadAsString(len);
+    MoveReadOffset(delimiter_end);
+    return true;
 }
 
 void Buffer::Read(void* buf, uint64_t len)

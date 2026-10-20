@@ -19,6 +19,15 @@ LoopThread::LoopThread()
         ready.set_value();
         _loop->Start();
     });
+    try
+    {
+        started.get();
+    }
+    catch (...)
+    {
+        if (_thread.joinable()) _thread.join();
+        throw;
+    }
 }
 
 LoopThread::~LoopThread()

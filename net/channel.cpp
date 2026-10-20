@@ -27,43 +27,50 @@ bool Channel::WriteAble() const { return (_events & EPOLLOUT); }
 
 void Channel::EnableRead()
 {
+    const uint32_t old_events = _events;
     _events |= EPOLLIN;
-    Update();
+    try { Update(); }
+    catch (...) { _events = old_events; throw; }
 }
 
 void Channel::EnableWrite()
 {
+    const uint32_t old_events = _events;
     _events |= EPOLLOUT;
-    Update();
+    try { Update(); }
+    catch (...) { _events = old_events; throw; }
 }
 
 void Channel::DisableRead()
 {
+    const uint32_t old_events = _events;
     _events &= ~EPOLLIN;
-    Update();
+    try { Update(); }
+    catch (...) { _events = old_events; throw; }
 }
 
 void Channel::DisableWrite()
 {
+    const uint32_t old_events = _events;
     _events &= ~EPOLLOUT;
-    Update();
+    try { Update(); }
+    catch (...) { _events = old_events; throw; }
 }
 
 void Channel::HandlerEvent() const
 {
+    // 挂断和可读可能同时发生，先读完剩余数据并确认 EOF。
+    const bool readable = (_revents & (EPOLLIN | EPOLLPRI | EPOLLRDHUP)) != 0;
+    if (readable && _read_callback)
+    {
+        _read_callback();
+    }
     if (_revents & EPOLLERR)
     {
         if (_error_callback) _error_callback();
         return;
     }
-
-    // 挂断和可读可能同时发生，先读完剩余数据并确认 EOF。
-    if (_revents & (EPOLLIN | EPOLLPRI | EPOLLRDHUP))
-    {
-        if (_read_callback) _read_callback();
-    }
-
-    else if (_revents & EPOLLHUP)
+    if ((_revents & EPOLLHUP) && (!readable || !_read_callback))
     {
         if (_close_callback) _close_callback();
     }

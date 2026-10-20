@@ -38,10 +38,17 @@ public:
 
 private:
     void HandleRead();
+    void PauseAccepting();
+    void HandleRetry();
 
     EventLoop* _loop;
     Socket _socket;
     std::unique_ptr<Channel> _channel;
+    std::unique_ptr<Channel> _retry_channel;
+    int _retry_fd = -1;
+    int _idle_fd = -1;
+    bool _accept_paused = false;
+    bool _retry_active = false;
     AcceptCallback _accept_callback;
 
     enum class State

@@ -1,4 +1,6 @@
 #include "poller.h"
+#include <stdexcept>
+#include <system_error>
 
 poller::poller() : _evs{}
 {
@@ -17,13 +19,23 @@ poller::~poller()
 
 void poller::UpdateEvent(Channel* channel)
 {
-    const bool ret = HasChannel(channel);
-    if (ret == false)
+    const auto it = _channels.find(channel->Fd());
+    if (it == _channels.end())
     {
-        _channels.insert(std::make_pair(channel->Fd(), channel));
-        Epoll_ctl(channel,EPOLL_CTL_ADD);
+        _channels.emplace(channel->Fd(), channel);
+        try
+        {
+            Epoll_ctl(channel, EPOLL_CTL_ADD);
+        }
+        catch (...)
+        {
+            _channels.erase(channel->Fd());
+            throw;
+        }
+        return;
     }
-    Epoll_ctl(channel,EPOLL_CTL_MOD);
+    if (it->second != channel) throw std::logic_error("fd belongs to another channel");
+    Epoll_ctl(channel, EPOLL_CTL_MOD);
 }
 
 void poller::RemoveEvent(const Channel* channel)
@@ -31,8 +43,9 @@ void poller::RemoveEvent(const Channel* channel)
     const auto it = _channels.find(channel->Fd());
     if (it != _channels.end())
     {
+        if (it->second != channel) throw std::logic_error("fd belongs to another channel");
+        Epoll_ctl(channel, EPOLL_CTL_DEL);
         _channels.erase(it);
-        Epoll_ctl(channel,EPOLL_CTL_DEL);
     }
 }
 
@@ -59,16 +72,6 @@ void poller::Poll(std::vector<Channel*>* active)
     }
 }
 
-bool poller::HasChannel(const Channel* channel)
-{
-    const auto it = _channels.find(channel->Fd());
-    if (it == _channels.end())
-    {
-        return false;
-    }
-    return true;
-}
-
 void poller::Epoll_ctl(const Channel* channel, const int op) const
 {
     const int fd = channel->Fd();
@@ -78,6 +81,6 @@ void poller::Epoll_ctl(const Channel* channel, const int op) const
     const int ret = epoll_ctl(_epfd, op, channel->Fd(), &ev);
     if (ret < 0)
     {
-        LOG_ERROR("epoll_ctl failed");
+        throw std::system_error(errno, std::generic_category(), "epoll_ctl failed");
     }
 }

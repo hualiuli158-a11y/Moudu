@@ -9,8 +9,11 @@
 #include <cerrno>
 #include <atomic>
 #include <cstddef>
+#include <chrono>
 #include <functional>
 #include <memory>
+#include <mutex>
+#include <stdexcept>
 #include <string>
 
 #include "buffer.h"
@@ -38,7 +41,8 @@ public:
     using AnyEventCallback = std::function<void(const PtrConnection&)>;
     using WriteCompleteCallback = std::function<void(const PtrConnection&)>;
 
-    Connection(EventLoop* loop, uint64_t conn_id, int sockfd);
+    Connection(EventLoop* loop, uint64_t conn_id, int sockfd,
+               std::chrono::milliseconds idle_timeout = std::chrono::milliseconds::zero());
 
     ~Connection();
 
@@ -46,6 +50,10 @@ public:
     Connection& operator=(const Connection&) = delete;
 
     uint64_t Id() const;
+    std::size_t PendingOutputBytes() const; // 仅在所属 EventLoop 线程读取。
+    // 仅在所属 EventLoop 线程访问连接私有的协议上下文。
+    void SetContext(std::any context);
+    std::any& Context();
 
     // 在 Established 之前设置回调；之后只能在所属 EventLoop 线程中修改。(业务回调)
     void SetConnectedCallback(const ConnectedCallback& cb);
@@ -63,7 +71,7 @@ public:
     void Established(); //EventLoop::RunInLoop
 
     // 请求发送：在所属线程执行 SendInLoop。
-    // 同线程立即执行，跨线程排队；数据先进入输出缓冲区，后续由可写事件发送。
+    // 同线程立即执行，跨线程排队；空闲时先尝试直接发送，剩余数据进入输出缓冲区。
     void Send(const char* data, size_t len);
 
     // 请求结束连接：在所属线程执行 ShutdownInLoop。
@@ -80,6 +88,15 @@ public:
                  const AnyEventCallback& event);
 
 private:
+    template<class Callback>
+    void ConfigureCallback(Callback& target, const Callback& callback)
+    {
+        std::lock_guard<std::mutex> lock(_callback_mutex);
+        if (_establishment_submitted && !_loop->IsInLoop())
+            throw std::logic_error("modify an established connection in its EventLoop thread");
+        target = callback;
+    }
+
     enum class RegistrationState
     {
         Unregistered,
@@ -112,6 +129,9 @@ private:
     void ShutdownInLoop(); //shutdown
 
     void ReleaseInLoop(); //release
+    void TouchActivity();
+    void ArmIdleCheck(std::chrono::milliseconds delay);
+    void HandleIdleCheck();
 
     uint64_t _conn_id;
     EventLoop* _loop; // Connection 记住所属 EventLoop
@@ -121,6 +141,11 @@ private:
     RegistrationState _registration = RegistrationState::Unregistered;
     ReadControl _read_control = ReadControl::Allowed;
     std::atomic<bool> _release_requested{false};
+    std::chrono::milliseconds _idle_timeout;
+    std::chrono::steady_clock::time_point _last_activity;
+    TimerHandle _idle_timer;
+    std::mutex _callback_mutex;
+    bool _establishment_submitted = false;
     Buffer _in_buffer;
     Buffer _out_buffer;
 

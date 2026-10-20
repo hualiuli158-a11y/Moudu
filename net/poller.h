@@ -42,7 +42,6 @@ public:
     void Poll(std::vector<Channel*>* active);
 
 private:
-    bool HasChannel(const Channel* channel);
 
     //将channel挂载到epoll实例上面
     void Epoll_ctl(const Channel* channel, const int op) const;

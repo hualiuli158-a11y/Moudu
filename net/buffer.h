@@ -73,6 +73,8 @@ public:
     string GETLine();
 
     string GETLineAndPop();
+    // 返回 false 表示尚无完整行；空行会返回 true 并清空 line。
+    bool TryReadLine(string& line);
 
 private:
     void Read(void* buf, uint64_t len);
