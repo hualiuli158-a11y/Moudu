@@ -1,10 +1,17 @@
 #include "poller.h"
+#include "channel.h"
+#include "logger.h"
+
+#include <cassert>
+#include <cerrno>
+#include <cstdlib>
 #include <stdexcept>
 #include <system_error>
+#include <unistd.h>
 
 poller::poller() : _evs{}
 {
-    _epfd = epoll_create(1);
+    _epfd = epoll_create1(EPOLL_CLOEXEC);
     if (_epfd < 0)
     {
         LOG_ERROR("epoll create failed");

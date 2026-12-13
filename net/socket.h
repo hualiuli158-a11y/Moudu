@@ -5,13 +5,10 @@
 #ifndef MOUDU_SOCKET_H
 #define MOUDU_SOCKET_H
 
-#include "logger.h"
-#include <cerrno>
-#include <cstring>
-#include<sys/socket.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <fcntl.h>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <sys/types.h>
 
 constexpr int MAX_LISTEN = 1024;
 
@@ -21,7 +18,7 @@ class Socket
 public:
     Socket();
 
-    Socket(int fd);
+    explicit Socket(int fd);
 
     ~Socket();
 

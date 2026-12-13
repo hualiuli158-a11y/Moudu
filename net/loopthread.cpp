@@ -1,4 +1,8 @@
 #include "loopthread.h"
+#include "eventloop.h"
+
+#include <future>
+#include <stdexcept>
 
 //LoopThread
 LoopThread::LoopThread()

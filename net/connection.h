@@ -2,14 +2,14 @@
 // Created by 徐念念 on 2026/10/17.
 //
 
-#ifndef SOCKET_CONNECTION_H
-#define SOCKET_CONNECTION_H
+#ifndef MOUDU_CONNECTION_H
+#define MOUDU_CONNECTION_H
 
 #include <any>
-#include <cerrno>
 #include <atomic>
-#include <cstddef>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -158,4 +158,4 @@ private:
     WriteCompleteCallback _write_complete_callback;
 };
 
-#endif //SOCKET_CONNECTION_H
+#endif // MOUDU_CONNECTION_H

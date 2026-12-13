@@ -2,26 +2,14 @@
 // Created by 徐念念 on 2026/10/17.
 //
 
-#ifndef SOCKET_BUFFER_H
-#define SOCKET_BUFFER_H
-
-//
-// 由徐念念创建于 2026 年 9 月 29 日。
-//
-
-#ifndef OBJECTRESTORE_BUFFER_H
-#define OBJECTRESTORE_BUFFER_H
+#ifndef MOUDU_BUFFER_H
+#define MOUDU_BUFFER_H
 
 #include <cstdint>
-#include<iostream>
-#include<vector>
-#include<cassert>
-#include<cstring>
-#include"logger.h"
+#include <string>
+#include <vector>
 
-using namespace std;
-
-const int BUFFER_DEFAULT_SIZE = 1024;
+inline constexpr int BUFFER_DEFAULT_SIZE = 1024;
 
 // 用读写下标表示有效数据区间：[reader_idx, writer_idx)。
 class Buffer
@@ -51,9 +39,9 @@ public:
 
     void WriteAndPush(const void* data, uint64_t len);
 
-    void WriteString(const string& data);
+    void WriteString(const std::string& data);
 
-    void WriteStringAndPush(const string& data);
+    void WriteStringAndPush(const std::string& data);
 
     void WriteBuffer(Buffer& data);
 
@@ -62,19 +50,19 @@ public:
 
     void ReadAndPop(void* buf, uint64_t len);
 
-    string ReadAsString(uint64_t len);
+    std::string ReadAsString(uint64_t len);
 
-    string ReadAsStringAndPop(uint64_t len);
+    std::string ReadAsStringAndPop(uint64_t len);
 
     void Clear();
 
     char* FindCRLF();
 
-    string GETLine();
+    std::string GETLine();
 
-    string GETLineAndPop();
+    std::string GETLineAndPop();
     // 返回 false 表示尚无完整行；空行会返回 true 并清空 line。
-    bool TryReadLine(string& line);
+    bool TryReadLine(std::string& line);
 
 private:
     void Read(void* buf, uint64_t len);
@@ -82,12 +70,9 @@ private:
     // 仅拷贝数据；调用方还需移动写下标，或直接使用 WriteAndPush()。
     void Write(const void* data, uint64_t len);
 
-    vector<char> _buffer;
+    std::vector<char> _buffer;
     uint64_t _reader_idx;
     uint64_t _writer_idx;
 };
 
-#endif // 头文件保护结束
-
-
-#endif //SOCKET_BUFFER_H
+#endif // MOUDU_BUFFER_H

@@ -2,13 +2,18 @@
 // Created by 徐念念 on 2026/10/17.
 //
 
-#ifndef SOCKET_ACCEPTOR_H
-#define SOCKET_ACCEPTOR_H
+#ifndef MOUDU_ACCEPTOR_H
+#define MOUDU_ACCEPTOR_H
 
-#include<iostream>
-#include"socket.h"
-#include<memory>
-#include"eventloop.h"
+#include "socket.h"
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+
+class Channel;
+class EventLoop;
 
 class Acceptor
 {
@@ -66,4 +71,4 @@ private:
     // 当然也可以通过两个bool变量解决
 };
 
-#endif //SOCKET_ACCEPTOR_H
+#endif // MOUDU_ACCEPTOR_H

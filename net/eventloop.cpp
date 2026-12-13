@@ -1,4 +1,11 @@
 #include "eventloop.h"
+#include "logger.h"
+
+#include <cerrno>
+#include <cstdlib>
+#include <stdexcept>
+#include <sys/eventfd.h>
+#include <unistd.h>
 
 EventLoop::EventLoop(std::chrono::milliseconds timer_tick, std::size_t timer_slots)
     : _thread_id(std::this_thread::get_id()), _event_fd(CreateEventFd()), _event_channel(this, _event_fd)

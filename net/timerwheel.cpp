@@ -1,4 +1,5 @@
 #include "timerwheel.h"
+#include "channel.h"
 #include "eventloop.h"
 
 #include <algorithm>

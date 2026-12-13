@@ -1,6 +1,8 @@
 #include "channel.h"
 #include "eventloop.h"
 
+#include <sys/epoll.h>
+
 Channel::Channel(EventLoop* loop, const int fd) : _fd(fd), _loop(loop), _events(0), _revents(0)
 {
 }

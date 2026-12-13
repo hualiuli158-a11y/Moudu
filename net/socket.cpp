@@ -1,4 +1,12 @@
 #include "socket.h"
+#include "logger.h"
+
+#include <arpa/inet.h>
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
 Socket::Socket() : _sockfd(-1)
 {

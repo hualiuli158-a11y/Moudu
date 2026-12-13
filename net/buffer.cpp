@@ -1,5 +1,9 @@
 #include "buffer.h"
 
+#include <algorithm>
+#include <cassert>
+#include <cstring>
+
 Buffer::Buffer() : _buffer(BUFFER_DEFAULT_SIZE), _reader_idx(0), _writer_idx(0)
 {
 }
@@ -56,7 +60,7 @@ void Buffer::EnsureWriteSpace(uint64_t len)
     if (len <= TailIdleSize() + HeadIdleSize())
     {
         uint64_t rsz = ReadAbleSize();
-        copy(ReadPositon(), ReadPositon() + rsz, Begin());
+        std::copy(ReadPositon(), ReadPositon() + rsz, Begin());
         _reader_idx = 0;
         _writer_idx = rsz;
 
@@ -82,12 +86,12 @@ void Buffer::WriteAndPush(const void* data, uint64_t len)
     MoveWriteOffset(len);
 }
 
-void Buffer::WriteString(const string& data)
+void Buffer::WriteString(const std::string& data)
 {
     return Write(data.c_str(), data.size());
 }
 
-void Buffer::WriteStringAndPush(const string& data)
+void Buffer::WriteStringAndPush(const std::string& data)
 {
     WriteString(data);
     MoveWriteOffset(data.size());
@@ -110,19 +114,19 @@ void Buffer::ReadAndPop(void* buf, uint64_t len)
     MoveReadOffset(len);
 }
 
-string Buffer::ReadAsString(uint64_t len)
+std::string Buffer::ReadAsString(uint64_t len)
 {
     assert(len<=ReadAbleSize());
-    string str;
+    std::string str;
     str.resize(len);
     Read(&str[0], len);
     return str;
 }
 
-string Buffer::ReadAsStringAndPop(uint64_t len)
+std::string Buffer::ReadAsStringAndPop(uint64_t len)
 {
     assert(len<=ReadAbleSize());
-    string str = ReadAsString(len);
+    std::string str = ReadAsString(len);
     MoveReadOffset(len);
     return str;
 }
@@ -139,7 +143,7 @@ char* Buffer::FindCRLF()
     return res;
 }
 
-string Buffer::GETLine()
+std::string Buffer::GETLine()
 {
     char* pos = FindCRLF();
     if (pos == nullptr) return "";
@@ -148,14 +152,14 @@ string Buffer::GETLine()
     return ReadAsString(len);
 }
 
-string Buffer::GETLineAndPop()
+std::string Buffer::GETLineAndPop()
 {
-    string line;
+    std::string line;
     TryReadLine(line);
     return line;
 }
 
-bool Buffer::TryReadLine(string& line)
+bool Buffer::TryReadLine(std::string& line)
 {
     char* pos = FindCRLF();
     if (pos == nullptr) return false;
@@ -170,13 +174,13 @@ bool Buffer::TryReadLine(string& line)
 void Buffer::Read(void* buf, uint64_t len)
 {
     assert(len<=ReadAbleSize());
-    copy(ReadPositon(), ReadPositon() + len, (char*)buf);
+    std::copy(ReadPositon(), ReadPositon() + len, static_cast<char*>(buf));
 }
 
 void Buffer::Write(const void* data, uint64_t len)
 {
     if (len == 0)return;
     EnsureWriteSpace(len);
-    const char* d = (const char*)data;
-    copy(d, d + len, WritePosition());
+    const char* d = static_cast<const char*>(data);
+    std::copy(d, d + len, WritePosition());
 }

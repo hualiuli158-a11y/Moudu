@@ -1,5 +1,10 @@
 #include "tcpserver.h"
 
+#include <memory>
+#include <stdexcept>
+#include <unistd.h>
+#include <utility>
+
 TcpServer::TcpServer(uint16_t port,const std::string&ip):_acceptor(&_base_loop,port,ip),_pool(&_base_loop)
 {
     _acceptor.SetAcceptCallback([this](int fd){NewConnection(fd);});

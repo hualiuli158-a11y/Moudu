@@ -1,8 +1,6 @@
 #ifndef MOUDU_TIMERWHEEL_H
 #define MOUDU_TIMERWHEEL_H
 
-#include "channel.h"
-
 #include <atomic>
 #include <chrono>
 #include <cstddef>
@@ -13,6 +11,7 @@
 #include <unordered_map>
 #include <vector>
 
+class Channel;
 class EventLoop;
 
 // 句柄可跨线程复制；取消后同一份句柄不再用于重新启动定时器。

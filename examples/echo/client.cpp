@@ -5,6 +5,11 @@
 #include "net/socket.h"
 #include "net/logger.h"
 
+#include <cerrno>
+#include <iostream>
+#include <sys/socket.h>
+#include <unistd.h>
+
 int main()
 {
     Socket s;

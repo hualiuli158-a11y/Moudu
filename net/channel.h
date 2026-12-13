@@ -2,18 +2,14 @@
 // Created by 徐念念 on 2026/10/17.
 //
 
-#ifndef SOCKET_CHANNEL_H
-#define SOCKET_CHANNEL_H
+#ifndef MOUDU_CHANNEL_H
+#define MOUDU_CHANNEL_H
 
-#include<iostream>
-#include<sys/epoll.h>
-#include<sys/socket.h>
-#include<functional>
-
+#include <cstdint>
+#include <functional>
 
 using EventCallback = std::function<void()>;
 
-class poller;
 class EventLoop;
 
 class Channel
@@ -62,4 +58,4 @@ private:
     EventCallback _event_callback;
 };
 
-#endif //SOCKET_CHANNEL_H
+#endif // MOUDU_CHANNEL_H

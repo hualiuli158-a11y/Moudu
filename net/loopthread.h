@@ -2,16 +2,15 @@
 // Created by 徐念念 on 2026/10/17.
 //
 
-#ifndef SOCKET_LOOPTHREAD_H
-#define SOCKET_LOOPTHREAD_H
+#ifndef MOUDU_LOOPTHREAD_H
+#define MOUDU_LOOPTHREAD_H
 
 #include <cstddef>
-#include <future>
 #include <memory>
-#include <stdexcept>
 #include <thread>
 #include <vector>
-#include "eventloop.h"
+
+class EventLoop;
 
 // 每个工作线程创建并运行自己的 EventLoop，析构时唤醒并等待线程退出。
 class LoopThread
@@ -58,4 +57,4 @@ private:
     bool _created = false;
 };
 
-#endif //SOCKET_LOOPTHREAD_H
+#endif // MOUDU_LOOPTHREAD_H

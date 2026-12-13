@@ -2,20 +2,18 @@
 // Created by 徐念念 on 2026/10/17.
 //
 
-#ifndef SOCKET_TCPSERVER_H
-#define SOCKET_TCPSERVER_H
+#ifndef MOUDU_TCPSERVER_H
+#define MOUDU_TCPSERVER_H
 
-#include <functional>
 #include <chrono>
-#include <memory>
-#include <stdexcept>
+#include <cstdint>
+#include <functional>
 #include <string>
 #include <unordered_map>
-#include <utility>
-#include <unistd.h>
 
 #include "acceptor.h"
 #include "connection.h"
+#include "eventloop.h"
 #include "loopthread.h"
 
 //tcpserver
@@ -77,7 +75,7 @@ private:
     EventLoop _base_loop;
     Acceptor _acceptor;
     LoopThreadPool _pool; //持有多个 LoopThread，也就是多个子 Reactor
-    unordered_map<uint64_t,PtrConnection>_connections;
+    std::unordered_map<uint64_t, PtrConnection> _connections;
     uint64_t _next_id=0;
     bool _started=false;
     bool _stopping=false;
@@ -90,4 +88,4 @@ private:
     WriteCompleteCallback _write_complete_callback;
 };
 
-#endif //SOCKET_TCPSERVER_H
+#endif // MOUDU_TCPSERVER_H

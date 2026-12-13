@@ -1,4 +1,7 @@
 #include "connection.h"
+#include "logger.h"
+
+#include <cerrno>
 
 Connection::Connection(EventLoop* loop, uint64_t conn_id, int sockfd,
                        std::chrono::milliseconds idle_timeout)

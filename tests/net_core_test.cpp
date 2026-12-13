@@ -14,12 +14,14 @@
 #include "net/socket.h"
 
 #include <chrono>
+#include <fcntl.h>
 #include <future>
 #include <sys/eventfd.h>
 #include <sys/resource.h>
 #include <sys/socket.h>
 #include <system_error>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 #endif
 
@@ -219,14 +221,17 @@ void TimerWheelRepeat()
     std::atomic<int> count{0};
     auto third = std::make_shared<std::promise<void>>();
     auto third_future = third->get_future();
-    *handle = loop->RunEvery(std::chrono::milliseconds(40), [&, handle, third]
+    loop->RunInLoop([&, handle, third]
     {
-        loop->AssertInLoop();
-        if (++count == 3)
+        *handle = loop->RunEvery(std::chrono::milliseconds(40), [&, handle, third]
         {
-            loop->CancelTimer(*handle);
-            third->set_value();
-        }
+            loop->AssertInLoop();
+            if (++count == 3)
+            {
+                loop->CancelTimer(*handle);
+                third->set_value();
+            }
+        });
     });
     Check(third_future.wait_for(std::chrono::seconds(2)) == std::future_status::ready,
           "periodic timer did not fire three times");
